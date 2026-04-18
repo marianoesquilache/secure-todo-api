@@ -4,11 +4,11 @@ services:
     image: postgres:15
     container_name: postgres-db
     environment:
-      POSTGRES_DB: todolist
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: password
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
-      - "5432:5432"
+      - "${DB_LOCAL_PORT}:5432"
 
   # Servicio 2: Tu API de Tareas (Spring Boot)
   app:
@@ -20,7 +20,7 @@ services:
       - db
     environment:
       # Conecta las variables del .env con Spring Boot
-      SPRING_DATASOURCE_URL: ${DATABASE_URL}
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
       SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET_KEY: ${JWT_SECRET}

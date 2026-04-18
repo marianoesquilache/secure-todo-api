@@ -2,17 +2,17 @@ package com.mariano.secure_todo_api.service;
 
 import com.mariano.secure_todo_api.model.User;
 import com.mariano.secure_todo_api.repository.UserRepository;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class UserService {
     private final UserRepository userRepository;
 
-    public User postUser(User user){
+    public User saveUser(User user){
         Optional<User> foundUser = userRepository.findByEmail(user.getEmail());
 
         if (foundUser.isPresent()) {
