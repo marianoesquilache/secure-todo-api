@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
-      - "${DB_LOCAL_PORT}:5432"
+      - "${DB_HOST_PORT}:5432"
 
   # Servicio 2: Tu API de Tareas (Spring Boot)
   app:
@@ -20,7 +20,7 @@ services:
       - db
     environment:
       # Conecta las variables del .env con Spring Boot
-      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      DATASOURCE_DOCKER: ${MI_NUEVA_BD_DOCKER}
       SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET_KEY: ${JWT_SECRET}
