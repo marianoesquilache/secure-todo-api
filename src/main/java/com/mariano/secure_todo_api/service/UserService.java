@@ -1,5 +1,7 @@
 package com.mariano.secure_todo_api.service;
 
+import com.mariano.secure_todo_api.dto.RegisterRequestDTO;
+import com.mariano.secure_todo_api.dto.RegisterResponseDTO;
 import com.mariano.secure_todo_api.model.User;
 import com.mariano.secure_todo_api.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -12,13 +14,17 @@ import java.util.Optional;
 public class UserService {
     private final UserRepository userRepository;
 
-    public User saveUser(User user){
-        Optional<User> foundUser = userRepository.findByEmail(user.getEmail());
+
+    public RegisterResponseDTO saveUser(RegisterRequestDTO request){
+
+        Optional<User> foundUser = userRepository.findByEmail(request.email());
 
         if (foundUser.isPresent()) {
             throw new RuntimeException("Email already exists");
         }
+        User user = foundUser.get();
+        User savedUser = userRepository.save(user);
 
-        return userRepository.save(user);
+        return RegisterResponseDTO.fromEntity(savedUser);
     }
 }
