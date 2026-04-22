@@ -1,5 +1,7 @@
 package com.mariano.secure_todo_api.controller;
 
+import com.mariano.secure_todo_api.dto.TodoRequestDTO;
+import com.mariano.secure_todo_api.dto.TodoResponseDTO;
 import com.mariano.secure_todo_api.model.Todo;
 import com.mariano.secure_todo_api.service.TodoService;
 import lombok.RequiredArgsConstructor;
@@ -17,16 +19,11 @@ public class TodoController {
 
     private final TodoService todoService;
 
-    @PostMapping
-    public ResponseEntity<?> createTodo(@RequestParam Long userId, @RequestBody Todo todoRequest) {
+    @PostMapping("/user/{userId}")
+    public ResponseEntity<TodoResponseDTO> createTodo(@PathVariable Long userId, @RequestBody TodoRequestDTO todoRequest) {
         try {
-            Todo nuevoTodo = todoService.createTodo(userId, todoRequest);
-            return ResponseEntity.status(HttpStatus.CREATED).body(nuevoTodo); // Devuelve 201 Created
-        } catch (RuntimeException e) {
-            // Si el usuario no existe, el Service tira error y caemos acá
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", e.getMessage()));
-        }
-
+            TodoResponseDTO response = todoService.createTodo(todoRequest);
+            return ResponseEntity.status(HttpStatus.CREATED).body(response); // Devuelve 201 Created
     }
 
     @GetMapping

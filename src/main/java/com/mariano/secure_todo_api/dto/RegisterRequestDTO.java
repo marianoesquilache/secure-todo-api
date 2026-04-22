@@ -1,3 +1,3 @@
 package com.mariano.secure_todo_api.dto;
 
-public record RegisterRequestDTO(String email, String password) {}
+public record RegisterRequestDTO(String name, String email, String password) {}

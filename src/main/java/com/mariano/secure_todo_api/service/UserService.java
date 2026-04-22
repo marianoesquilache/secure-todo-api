@@ -22,7 +22,11 @@ public class UserService {
         if (foundUser.isPresent()) {
             throw new RuntimeException("Email already exists");
         }
-        User user = foundUser.get();
+        User user = User.builder()
+                .name(request.name())
+                .email(request.email())
+                .password(request.password())
+                .build();
         User savedUser = userRepository.save(user);
 
         return RegisterResponseDTO.fromEntity(savedUser);
