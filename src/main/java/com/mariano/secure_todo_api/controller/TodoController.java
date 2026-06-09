@@ -7,6 +7,7 @@ import com.mariano.secure_todo_api.service.TodoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -30,31 +31,36 @@ public class TodoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Todo>> getAllTodos() {
-        List<Todo> listaDeTareas = todoService.getAllTodos();
-        return ResponseEntity.ok(listaDeTareas);
+    public ResponseEntity<List<TodoResponseDTO>> getAllTodos(Authentication authentication) {
+        String email = authentication.getName();
+        List<TodoResponseDTO> lista = todoService.getAllTodos(email);
+        return ResponseEntity.ok(lista);
     }
     // --- ENDPOINT PARA ACTUALIZAR (PUT) ---
+
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateTodo(@PathVariable Long id, @RequestBody Todo todoDetails) {
+    public ResponseEntity<TodoResponseDTO> updateTodo(
+            @PathVariable Long id,
+            @RequestBody TodoRequestDTO todoRequest,
+            Authentication authentication) {
         try {
-            Todo tareaActualizada = todoService.updateTodo(id, todoDetails);
-            return ResponseEntity.ok(tareaActualizada);
+            String email = authentication.getName();
+            TodoResponseDTO response = todoService.updateTodo(id, todoRequest, email);
+            return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
-            // Si le pasamos un ID que no existe, devolvemos un 404 Not Found
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
     }
 
     // --- ENDPOINT PARA BORRAR (DELETE) ---
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteTodo(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteTodo(@PathVariable Long id, Authentication authentication) {
         try {
-            todoService.deleteTodo(id);
-            // 204 No Content es el standard cuando borramos algo con éxito y no hay nada que devolver
+            String email = authentication.getName();
+            todoService.deleteTodo(id, email);
             return ResponseEntity.noContent().build();
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
     }
 }

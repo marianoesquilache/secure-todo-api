@@ -26,35 +26,55 @@ public class TodoService {
         newTodo.setDescription(todoRequest.description());
         newTodo.setUser(user);
         Todo savedTodo = todoRepository.save(newTodo);
-        return new TodoResponseDTO(savedTodo.getId(), savedTodo.getTitle(), savedTodo.getDescription(),savedTodo.getUser().getId());
+        return new TodoResponseDTO(savedTodo.getId(),
+                savedTodo.getTitle(),
+                savedTodo.getDescription(),
+                savedTodo.getUser().getId());
     }
 
-    public List<Todo> getAllTodos() {
-        return todoRepository.findAll();
-    }
+    public List<TodoResponseDTO> getAllTodos(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
+        return todoRepository.findByUserId(user.getId())
+                .stream()
+                .map(todo -> new TodoResponseDTO(
+                        todo.getId(),
+                        todo.getTitle(),
+                        todo.getDescription(),
+                        todo.getUser().getId()
+                ))
+                .toList();
+    }
     // --- ACTUALIZAR TAREA ---
-    public Todo updateTodo(Long id, Todo todoDetails) {
-        // 1. Buscamos la tarea por su ID. Si no existe, tiramos error.
-        Todo todoExistente = todoRepository.findById(id)
+    public TodoResponseDTO updateTodo(Long id, TodoRequestDTO todoRequest, String email) {
+        Todo existingTodo = todoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Tarea no encontrada con ID: " + id));
 
-        // 2. Actualizamos solo los datos que tenés: título y descripción
-        todoExistente.setTitle(todoDetails.getTitle());
-        todoExistente.setDescription(todoDetails.getDescription());
-
-        // 3. Guardamos los cambios en la base de datos
-        return todoRepository.save(todoExistente);
-    }
-
-    // --- BORRAR TAREA ---
-    public void deleteTodo(Long id) {
-        // 1. Verificamos si la tarea existe antes de intentar borrarla
-        if (!todoRepository.existsById(id)) {
-            throw new RuntimeException("No se puede borrar: Tarea no encontrada con ID: " + id);
+        if (!existingTodo.getUser().getEmail().equals(email)) {
+            throw new RuntimeException("No tenés permiso para modificar esta tarea");
         }
 
-        // 2. Si existe, la eliminamos de la base de datos
+        existingTodo.setTitle(todoRequest.title());
+        existingTodo.setDescription(todoRequest.description());
+
+        Todo savedTodo = todoRepository.save(existingTodo);
+        return new TodoResponseDTO(
+                savedTodo.getId(),
+                savedTodo.getTitle(),
+                savedTodo.getDescription(),
+                savedTodo.getUser().getId()
+        );
+    }
+
+    public void deleteTodo(Long id, String email) {
+        Todo todo = todoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Tarea no encontrada con ID: " + id));
+
+        if (!todo.getUser().getEmail().equals(email)) {
+            throw new RuntimeException("No tenés permiso para borrar esta tarea");
+        }
+
         todoRepository.deleteById(id);
     }
 
