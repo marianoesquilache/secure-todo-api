@@ -1,4 +1,4 @@
 package com.mariano.secure_todo_api.dto;
 
-public record TodoRequestDTO(String title,String Article) {
+public record TodoRequestDTO(String title,String description) {
 }

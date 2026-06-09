@@ -22,8 +22,11 @@ public class TodoController {
     @PostMapping("/user/{userId}")
     public ResponseEntity<TodoResponseDTO> createTodo(@PathVariable Long userId, @RequestBody TodoRequestDTO todoRequest) {
         try {
-            TodoResponseDTO response = todoService.createTodo(todoRequest);
-            return ResponseEntity.status(HttpStatus.CREATED).body(response); // Devuelve 201 Created
+            TodoResponseDTO response = todoService.createTodo(userId,todoRequest);
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        } catch(RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
     }
 
     @GetMapping
